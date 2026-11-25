@@ -1,6 +1,7 @@
 """Compare stock Linux FQ with PICO-fed DISCO on the live 16-receiver allocation."""
 import argparse
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -34,6 +35,20 @@ ADAPTIVE_COMPARISON = {
     'disco-continuous': CADENCES['disco-continuous'],
     'cloudex-continuous': CADENCES['cloudex-continuous'],
 }
+
+
+def source_hashes():
+    """Identify controller and deployed sources even on a shared mount without Git."""
+    package = ROOT / 'pico-xdp-emulab'
+    hashes = {}
+    for directory in (ROOT, package/'pico-beacon-stub', package/'pico-standalone'):
+        for path in sorted(directory.iterdir()):
+            if path.is_file() and (path.name == 'Makefile' or path.suffix in ('.py', '.c', '.h')):
+                if path.name.endswith('.mod.c'):
+                    continue
+                data = path.read_bytes().replace(b'\r\n', b'\n')
+                hashes[path.relative_to(ROOT).as_posix()] = hashlib.sha256(data).hexdigest()
+    return hashes
 
 
 def prior_fq_runs(folder, inv, state):
@@ -258,7 +273,6 @@ def main():
     state['grouped_priority_beacons'] = True
     state['batch_beacons'] = True
     if args.cross_traffic_mbps:
-        import hashlib
         state.update(cross_traffic_mbps=args.cross_traffic_mbps, tcp_payload_path=['sink-15','router-2','sink-1'],
                      simulator=str(args.simulator), simulator_inputs_sha256={
                          p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in simulator_files(args.simulator)})
@@ -308,6 +322,7 @@ def main():
         reusable = prior_adaptive_runs(args.resume_adaptive, previous, inv, state)
         state['continued_from'] = str(args.resume_adaptive.resolve())
     folder.mkdir(parents=True, exist_ok=False)
+    save(folder / 'source-sha256.json', source_hashes())
     print(f'Results: {folder}', flush=True)
     save(folder / 'campaign.json', state)
     complete = True

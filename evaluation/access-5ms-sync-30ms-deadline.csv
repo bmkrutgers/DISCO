@@ -1,0 +1,7 @@
+arm,access,plan_group,offered,bounded,sync_5ms,deadline_30ms,joint_5ms_30ms,sync_5ms_pct,deadline_30ms_pct,joint_5ms_30ms_pct
+disco,honest_callback,all,1000,993,985,880,879,98.5,88.0,87.9
+disco,honest_callback,weighted,2,2,1,1,0,50.0,50.0,0.0
+disco,sink-1_socket,all,1000,993,985,880,879,98.5,88.0,87.9
+disco,sink-1_socket,weighted,2,2,1,1,0,50.0,50.0,0.0
+cloudex-continuous,honest_callback,all,1000,999,619,999,619,61.9,99.9,61.9
+cloudex-continuous,sink-1_socket,all,1000,999,120,999,120,12.0,99.9,12.0

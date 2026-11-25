@@ -1,0 +1,6 @@
+campaign,repeat,sync_ms,offered,confirmed_within,interval_crosses_threshold,confirmed_over,without_bound
+changing-paths,rep-01,1,5000,4557,188,165,90
+changing-paths,rep-02,1,5000,4686,76,154,84
+changing-paths,rep-03,1,5000,4487,204,230,79
+live-20261125-013923-aea887c4,rep-01,1,1000,767,179,46,8
+live-20261125-020235-d5cd8b76,rep-01,1,1000,789,170,34,7
