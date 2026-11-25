@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+dev=$(ip -o -4 addr show to 10.237.0.1/32 | awk '{print $2}' | cut -d@ -f1)
+exec python3 /local/disco/disco_udp.py server --source 10.237.0.1 --interface "$dev" --clients 10.237.1.2 10.237.2.2 10.237.3.2 --mode disco "$@"

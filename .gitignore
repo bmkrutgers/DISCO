@@ -1,0 +1,26 @@
+# Local experiment outputs and controller state
+results/
+/experiment-queue/
+/local-*/
+/watchdog-idle-*/
+/pico-five-figures/
+/pico-recovery-figures/
+/.inversion-import-*/
+/*.backup-*/
+/manifest.xml
+/emulab-16.json
+
+# Build products and packaged copies
+__pycache__/
+*.py[cod]
+*.ko
+*.o
+*.mod
+*.mod.c
+.*.cmd
+Module.symvers
+modules.order
+*.tar.gz
+*.zip
+/*.pdf
+/DISCO-history.bundle

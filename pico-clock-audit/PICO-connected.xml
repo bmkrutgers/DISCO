@@ -1,0 +1,73 @@
+<rspec xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.geni.net/resources/rspec/3" xmlns:client="http://www.protogeni.net/resources/rspec/ext/client/1" xsi:schemaLocation="http://www.geni.net/resources/rspec/3 http://www.geni.net/resources/rspec/3/request.xsd" type="request">
+  <node client_id="source" exclusive="true" component_manager_id="urn:publicid:IDN+utah.cloudlab.us+authority+cm">
+    <sliver_type name="raw"/>
+    <interface client_id="source:data">
+      <ip address="10.237.0.1" netmask="255.255.255.252" type="ipv4"/>
+    </interface>
+    <services>
+      <execute shell="sh" command="sudo ip route replace 10.237.1.0/30 via 10.237.0.2"/>
+      <execute shell="sh" command="sudo ip route replace 10.237.2.0/30 via 10.237.0.2"/>
+    </services>
+    <ns0:site xmlns:ns0="http://www.protogeni.net/resources/rspec/ext/jacks/1" id="Router"/>
+  </node>
+  <node client_id="router-2" exclusive="true" component_manager_id="urn:publicid:IDN+utah.cloudlab.us+authority+cm">
+    <sliver_type name="raw"/>
+    <interface client_id="router-2:ingress">
+      <ip address="10.237.0.2" netmask="255.255.255.252" type="ipv4"/>
+    </interface>
+    <interface client_id="router-2:out1">
+      <ip address="10.237.1.1" netmask="255.255.255.252" type="ipv4"/>
+    </interface>
+    <interface client_id="router-2:out2">
+      <ip address="10.237.2.1" netmask="255.255.255.252" type="ipv4"/>
+    </interface>
+    <services>
+      <execute shell="sh" command="sudo sysctl -w net.ipv4.ip_forward=1"/>
+    </services>
+    <ns1:site xmlns:ns1="http://www.protogeni.net/resources/rspec/ext/jacks/1" id="Router"/>
+  </node>
+  <node client_id="sink-1" exclusive="true" component_manager_id="urn:publicid:IDN+wisc.cloudlab.us+authority+cm">
+    <sliver_type name="raw"/>
+    <interface client_id="sink-1:data">
+      <ip address="10.237.1.2" netmask="255.255.255.252" type="ipv4"/>
+    </interface>
+    <services>
+      <execute shell="sh" command="sudo ip route replace 10.237.0.0/30 via 10.237.1.1"/>
+    </services>
+    <ns2:site xmlns:ns2="http://www.protogeni.net/resources/rspec/ext/jacks/1" id="FirstSink"/>
+  </node>
+  <node client_id="sink-2" exclusive="true" component_manager_id="urn:publicid:IDN+clemson.cloudlab.us+authority+cm">
+    <sliver_type name="raw"/>
+    <interface client_id="sink-2:data">
+      <ip address="10.237.2.2" netmask="255.255.255.252" type="ipv4"/>
+    </interface>
+    <services>
+      <execute shell="sh" command="sudo ip route replace 10.237.0.0/30 via 10.237.2.1"/>
+    </services>
+    <ns3:site xmlns:ns3="http://www.protogeni.net/resources/rspec/ext/jacks/1" id="SecondSink"/>
+  </node>
+  <link client_id="source-router">
+    <interface_ref client_id="source:data"/>
+    <interface_ref client_id="router-2:ingress"/>
+  </link>
+  <link client_id="router-sink-1">
+    <interface_ref client_id="router-2:out1"/>
+    <interface_ref client_id="sink-1:data"/>
+    <ns4:vlan_tagging xmlns:ns4="http://www.protogeni.net/resources/rspec/ext/emulab/1" enabled="true"/>
+    <ns5:best_effort xmlns:ns5="http://www.protogeni.net/resources/rspec/ext/emulab/1" enabled="true"/>
+    <property source_id="sink-1:data" dest_id="router-2:out1" capacity="20000"/>
+    <property source_id="router-2:out1" dest_id="sink-1:data" capacity="20000"/>
+    <component_manager name="urn:publicid:IDN+utah.cloudlab.us+authority+cm"/>
+    <component_manager name="urn:publicid:IDN+wisc.cloudlab.us+authority+cm"/>
+  </link>
+  <link client_id="router-sink-2">
+    <interface_ref client_id="router-2:out2"/>
+    <interface_ref client_id="sink-2:data"/>
+    <ns6:vlan_tagging xmlns:ns6="http://www.protogeni.net/resources/rspec/ext/emulab/1" enabled="true"/>
+    <ns7:best_effort xmlns:ns7="http://www.protogeni.net/resources/rspec/ext/emulab/1" enabled="true"/>
+    <property source_id="sink-2:data" dest_id="router-2:out2" capacity="20000"/>
+    <property source_id="router-2:out2" dest_id="sink-2:data" capacity="20000"/>
+    <component_manager name="urn:publicid:IDN+utah.cloudlab.us+authority+cm"/>
+    <component_manager name="urn:publicid:IDN+clemson.cloudlab.us+authority+cm"/>
+  </link>
+</rspec>

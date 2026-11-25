@@ -1,0 +1,15 @@
+{
+  "user": "bmkiitm",
+  "nodes": {
+    "source": ["pc427.emulab.net", 22],
+    "router-2": ["pc554.emulab.net", 28642],
+    "sink-1": ["pc506.emulab.net", 22],
+    "sink-2": ["pc434.emulab.net", 22],
+    "sink-3": ["pc417.emulab.net", 22]
+  },
+  "paths": {
+    "sink-1": {"router_ip": "10.237.1.1", "sink_ip": "10.237.1.2"},
+    "sink-2": {"router_ip": "10.237.2.1", "sink_ip": "10.237.2.2"},
+    "sink-3": {"router_ip": "10.237.3.1", "sink_ip": "10.237.3.2"}
+  }
+}

@@ -1,0 +1,2 @@
+#!/bin/bash
+exec python3 /local/disco/disco_udp.py client --receiver 2 --bind 10.237.3.2 "$@"

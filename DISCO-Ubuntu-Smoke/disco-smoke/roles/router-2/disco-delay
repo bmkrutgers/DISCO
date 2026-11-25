@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+if [[ $# != 2 || ! $1 =~ ^[1-3]$ || ! $2 =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    echo 'Usage: sudo disco-delay SINK_NUMBER DELAY_MS' >&2
+    exit 2
+fi
+dev=$(ip -o -4 addr show to "10.237.$1.1/32" | awk '{print $2}' | cut -d@ -f1)
+test -n "$dev"
+tc qdisc replace dev "$dev" root handle 20: netem delay "$2"ms
+tc -s qdisc show dev "$dev"
