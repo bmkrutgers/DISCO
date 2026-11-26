@@ -1,0 +1,156 @@
+{
+  "status": "complete",
+  "repeats": 2,
+  "receivers": 16,
+  "added_forward_delay_ms": 25,
+  "hold_bucket_us": 1000,
+  "source": "10.237.0.1",
+  "arms": [
+    {
+      "repeat": 1,
+      "arm": "A",
+      "complete": true
+    },
+    {
+      "repeat": 1,
+      "arm": "B",
+      "complete": true
+    },
+    {
+      "repeat": 1,
+      "arm": "C",
+      "complete": true
+    },
+    {
+      "repeat": 1,
+      "arm": "D",
+      "complete": true
+    },
+    {
+      "repeat": 2,
+      "arm": "D",
+      "complete": true
+    },
+    {
+      "repeat": 2,
+      "arm": "C",
+      "complete": true
+    },
+    {
+      "repeat": 2,
+      "arm": "B",
+      "complete": true
+    },
+    {
+      "repeat": 2,
+      "arm": "A",
+      "complete": true
+    }
+  ],
+  "router_restored": true,
+  "disco_batch_plan": "local rtnetlink ACK before first send; skip if no fresh plan",
+  "grouped_priority_beacons": false,
+  "batch_beacons": false,
+  "cross_traffic_mbps": 100,
+  "tcp_payload_path": [
+    "sink-15",
+    "router-2",
+    "sink-1"
+  ],
+  "simulator": "/media/sf_CS-552-TA/Schedulers/Simulator/src/simulator",
+  "simulator_inputs_sha256": {
+    "Makefile": "53dcc764b6ee784b95887f1c617bd60481737494460330cc073b616ce1ec614a",
+    "client.c": "774945ec6bffe05d654cc2b4682c28bb4e2d402f9a2661fa049b014194fb4061",
+    "client.h": "1cc78b55e9aa75da7136f2788d11d716a7474b6da9f43d4126f5c75834108618",
+    "server.c": "ad6717145f59cb8e0bc98c7abb4fb310a70ce6fed33cb2506fc639b64cf17fc2",
+    "server.h": "08b461653d622b627f3941137e9ead4f4d140e96ddccc4031ed02941007cdb50",
+    "common.c": "fa43a8c316cf92cabe27b4d60de8e275e5913ff315195d40f4217aaeadde6f5c",
+    "common.h": "8634c8c5354149d68fd8bc76a819b15be75930e0117b04c9d31975ecf005b7de",
+    "ranvar.cpp": "6efe7e87c694ae4ac0d1a3cf81c0552b33b508f6d4389184c446752c35db7192",
+    "ranvar.h": "fea25668aa5f0c3900cc021ccf298048713b1e2bce8e5d65e70f6e4256c93d75",
+    "flow_size_dist.txt": "06ba4e01e52eace42afa492a47e625869851cd0457fee96d329f368dc9b02034"
+  },
+  "condition": "repeated-path-change",
+  "step_count_per_arm": 7,
+  "step_interval_s": 5,
+  "changing_receiver": "sink-1",
+  "sink1_delay_ms": [
+    0,
+    35
+  ],
+  "early_withdrawal": true,
+  "recovery_consecutive_updates": 10,
+  "probe_modes": [
+    "burst"
+  ],
+  "completion_budget_ms": 15,
+  "access_point": "receiver application callback",
+  "baseline": "common vs per-path lead and weighted recovery",
+  "ddp_window_updates": 1000,
+  "ddp_step_us": 5,
+  "ddp_initial_headroom_ms": 12,
+  "ddp_target_late_pct": 1,
+  "probe_settings": {
+    "A": {
+      "round_hz": 100,
+      "rounds_per_report": 2,
+      "interval_ms": 40,
+      "updates": 1000,
+      "warmup_updates": 1000,
+      "design": "A",
+      "pattern": "jitter",
+      "per_path_offsets": false,
+      "weighted_recovery": false,
+      "label": "A: common / measured"
+    },
+    "B": {
+      "round_hz": 100,
+      "rounds_per_report": 2,
+      "interval_ms": 40,
+      "updates": 1000,
+      "warmup_updates": 1000,
+      "design": "B",
+      "pattern": "jitter",
+      "per_path_offsets": false,
+      "weighted_recovery": true,
+      "label": "B: common / weighted"
+    },
+    "C": {
+      "round_hz": 100,
+      "rounds_per_report": 2,
+      "interval_ms": 40,
+      "updates": 1000,
+      "warmup_updates": 1000,
+      "design": "C",
+      "pattern": "jitter",
+      "per_path_offsets": true,
+      "weighted_recovery": false,
+      "label": "C: per-path / measured"
+    },
+    "D": {
+      "round_hz": 100,
+      "rounds_per_report": 2,
+      "interval_ms": 40,
+      "updates": 1000,
+      "warmup_updates": 1000,
+      "design": "D",
+      "pattern": "jitter",
+      "per_path_offsets": true,
+      "weighted_recovery": true,
+      "label": "D: per-path / weighted"
+    }
+  },
+  "weighted_recovery": "B and D only",
+  "compare_burst_sizes": false,
+  "compare_burst_rounds": false,
+  "probe_reply_bytes": 28,
+  "compare_app_intervals": true,
+  "measured_duration_ms": 40000,
+  "warmup_duration_ms": 40000,
+  "scoring_deadline_ms": 40,
+  "paired_recovery": true,
+  "jitter_fraction": 0.45,
+  "equal_probe_budget": true,
+  "fixed_receiver": "sink-16",
+  "router_queue": "vlan241 qdisc netem 7e16: root refcnt 2 limit 1000 delay 25ms"
+}

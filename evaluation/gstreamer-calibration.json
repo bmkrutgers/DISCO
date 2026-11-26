@@ -1,0 +1,113 @@
+{
+  "candidates": [
+    {
+      "latency_ms": 0,
+      "offered": 400,
+      "delivered_all": 400,
+      "bounded": 400,
+      "sync1": 0,
+      "sync2": 0,
+      "sync5": 0,
+      "deadline40": 400,
+      "joint2": 0,
+      "joint5": 0
+    },
+    {
+      "latency_ms": 5,
+      "offered": 400,
+      "delivered_all": 400,
+      "bounded": 400,
+      "sync1": 205,
+      "sync2": 275,
+      "sync5": 275,
+      "deadline40": 400,
+      "joint2": 275,
+      "joint5": 275
+    },
+    {
+      "latency_ms": 10,
+      "offered": 400,
+      "delivered_all": 400,
+      "bounded": 400,
+      "sync1": 275,
+      "sync2": 275,
+      "sync5": 275,
+      "deadline40": 400,
+      "joint2": 275,
+      "joint5": 275
+    },
+    {
+      "latency_ms": 15,
+      "offered": 400,
+      "delivered_all": 400,
+      "bounded": 400,
+      "sync1": 361,
+      "sync2": 399,
+      "sync5": 400,
+      "deadline40": 400,
+      "joint2": 399,
+      "joint5": 400
+    },
+    {
+      "latency_ms": 20,
+      "offered": 400,
+      "delivered_all": 400,
+      "bounded": 400,
+      "sync1": 400,
+      "sync2": 400,
+      "sync5": 400,
+      "deadline40": 0,
+      "joint2": 0,
+      "joint5": 0
+    },
+    {
+      "latency_ms": 25,
+      "offered": 400,
+      "delivered_all": 400,
+      "bounded": 400,
+      "sync1": 400,
+      "sync2": 400,
+      "sync5": 400,
+      "deadline40": 0,
+      "joint2": 0,
+      "joint5": 0
+    },
+    {
+      "latency_ms": 30,
+      "offered": 400,
+      "delivered_all": 400,
+      "bounded": 400,
+      "sync1": 400,
+      "sync2": 400,
+      "sync5": 400,
+      "deadline40": 0,
+      "joint2": 0,
+      "joint5": 0
+    },
+    {
+      "latency_ms": 35,
+      "offered": 400,
+      "delivered_all": 400,
+      "bounded": 400,
+      "sync1": 400,
+      "sync2": 400,
+      "sync5": 400,
+      "deadline40": 0,
+      "joint2": 0,
+      "joint5": 0
+    },
+    {
+      "latency_ms": 40,
+      "offered": 400,
+      "delivered_all": 400,
+      "bounded": 400,
+      "sync1": 400,
+      "sync2": 400,
+      "sync5": 400,
+      "deadline40": 0,
+      "joint2": 0,
+      "joint5": 0
+    }
+  ],
+  "selected_ms": 15
+}

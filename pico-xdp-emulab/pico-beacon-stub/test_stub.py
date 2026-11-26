@@ -50,6 +50,13 @@ class PacketTests(unittest.TestCase):
 __declspec(dllexport)
 #endif
 int handle(byte *p, int len, nsec t) { return beacon_reply(p,p+len,t); }
+#ifdef _WIN32
+__declspec(dllexport)
+#endif
+int compact(byte *p, int len, nsec t) {
+    int off = beacon_ip_offset(p,p+len,20);
+    return off && expand_beacon(p,p+len+8,off) && beacon_reply(p,p+len+8,t);
+}
 """)
         # CC may include a driver subcommand, e.g. "zig cc".
         cc = shlex.split(os.environ.get("CC", "cc"))
@@ -96,13 +103,35 @@ int handle(byte *p, int len, nsec t) { return beacon_reply(p,p+len,t); }
                     frame(fragment=8192),pkt[:-1]+b"\1", *(pkt[:n] for n in range(len(pkt)))]:
             self.assertEqual(self.apply(bad), (0,bad))
 
+    def test_compact_request_produces_identical_full_reply(self):
+        fn = self.dll.compact
+        fn.argtypes = self.fn.argtypes
+        for tags in [(), (0x8100,), (0x88a8,0x8100)]:
+            full = frame(tags)
+            ip = 14+4*len(tags)
+            pkt = bytearray(full[:-8])
+            pkt[ip+3], pkt[ip+25] = 48,28
+            pkt[ip+10:ip+12] = b'\0\0'
+            pkt[ip+10:ip+12] = struct.pack('!H',checksum(pkt[ip:ip+20]))
+            buf = ctypes.create_string_buffer(bytes(pkt),len(full))
+            self.assertEqual(fn(buf,len(pkt),0x0102030405060708),1)
+            self.assertEqual(buf.raw,self.apply(full)[1])
+            pkt[ip+28] ^= 1
+            bad = ctypes.create_string_buffer(bytes(pkt),len(full))
+            self.assertEqual(fn(bad,len(pkt),0),0)
+
     def test_paired_beacon_preserves_data_message_id_on_echo(self):
         pkt = frame()
         paired = pkt[:-8] + struct.pack('!II', 0x42415443, 918)
         action, reply = self.apply(paired)
         self.assertEqual(action, 1)
         self.assertEqual(BEACON.unpack(reply[-28:]), (TOKEN,33,0x0102030405060708))
-        for tag,flow in ((0,918),(0x42415443,0),(1234,918)):
+        scheduled = pkt[:-8] + struct.pack('!II', 0x53000017, 918)
+        self.assertEqual(self.apply(scheduled), (1,reply))
+        for packet in (scheduled, reply):
+            self.assertEqual(struct.unpack_from('!H', packet, 16)[0], 56)
+            self.assertEqual(struct.unpack_from('!H', packet, 38)[0]-8, 28)
+        for tag,flow in ((0,918),(0x42415443,0),(1234,918),(0x53000000,918),(0x53000017,0)):
             bad = pkt[:-8] + struct.pack('!II', tag, flow)
             self.assertEqual(self.apply(bad), (0,bad))
 

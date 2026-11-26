@@ -1,5 +1,7 @@
 # DISCO with three UDP clients on enp0s3
 
+Open the [experiment folders](experiments/README.md) to find the code and results by research question. The [run tracker](experiments/RUNS.md) connects individual queue requests to their settings, recorded status and output.
+
 Extract the package into `C:\CS-552-TA\DISCO`. Open the same folder from its
 existing shared mount in Ubuntu. The kernel module is the plain `sch_fq.c`
 fork from the Mode 2 prototype.
@@ -23,6 +25,35 @@ The installer identifies the VM by its project share. If several VMs share this 
 Codex can then use `python experiment_control.py submit` and `python experiment_control.py status` from this project. Submission defaults to a single two-probe DISCO versus CloudEx-style comparison with 1,000 updates per arm, a 15 ms deadline, five-second path changes and 100 Mbps cross traffic. See `submit --help` for the other profiles and settings.
 
 The service runs one queued campaign at a time. Each request has a console log and status under `experiment-queue/<id>/`. The experiment writes its normal CSVs and campaign record under `results/live-<id>/`. If the guest restarts during a run, the service marks the request interrupted so its partial results can be inspected. To stop the worker, use `sudo systemctl stop disco-experiments.service` in Ubuntu.
+
+### GStreamer RTP baseline
+
+From the project directory, run a two-sink check or the full matched comparison.
+
+```powershell
+python experiment_control.py gstreamer --smoke --install
+python experiment_control.py gstreamer --updates 2000 --repeats 3
+```
+
+Use `gstreamer --preflight-only --install` to install missing Ubuntu packages on the source and all 16 sinks. The smoke run checks only sink-1 and sink-16. Use `experiment_control.py status <id>` to follow either run.
+
+After the full comparison finishes, run `python analyze_gstreamer.py results/live-<id>`. It verifies the planned offer times, traffic seeds, buffer settings and path changes. It writes `gstreamer-repeats.csv` and `gstreamer-summary.csv` in the campaign folder. The summary includes every scored offer. It also counts offers created in the first 500 ms after each confirmed path change.
+
+The sender timestamps each update at creation, uses stock `rtpgstpay` to encode it, and fans the RTP stream out over UDP. Each receiver uses stock `rtpjitterbuffer` with RFC 7273 clock synchronization, `rtpgstdepay`, and a clock-synchronized `fakesink`. The harness supplies the common NTP reference and direct 90 kHz clock mapping through GStreamer caps. It records the render callback in place of application processing. Source and receiver reference timestamps are saved to check that GStreamer reconstructs the sender's presentation time. Separate management-network clock exchanges bound the callback timestamps for scoring with the same routine as DISCO. An update counts as confirmed only when its upper timing bounds meet the target at every sink.
+
+The full run measures GStreamer's shipped jitter-buffer default and a calibrated setting. Calibration tests 0 to 40 ms in 5 ms increments on the same independent application and TCP seeds. It maximizes confirmed 5 ms sync with a 40 ms deadline, breaks ties by the 2 ms joint count, then by smaller buffer size. The selected value is written to `calibration.json` before the scored repeats. GStreamer receives no DISCO hold table or future path schedule. Its sink also has its own processing deadline, so a 20 ms jitter buffer does not guarantee a 20 ms callback.
+
+Each scored repeat includes D, stock-default GStreamer and calibrated GStreamer. They use the same irregular offer times, 1,000 warmup offers, TCP seed and delay changes. The source application payload is the same size across arms. RTP adds its own headers. The arm order rotates between repeats. The file `comparison.csv` reports counts over all offered updates. The `sync1`, `sync2` and `sync5` columns count synchronization alone. The `joint1`, `joint2` and `joint5` columns also require completion within 40 ms. The `achieved_tcp_mbps` column measures TCP bytes in complete sampling windows between the first and last scored callbacks on sink-1. Per-arm `application-access.csv` contains the measured first-to-last callback gap and creation-to-last-callback time bounds.
+
+Use `python experiment_control.py submit --profile two-probe --scheduled-probes` to compare scheduled DISCO probes with CloudEx-style release. DISCO schedules two 28-byte UDP probes per sink per update, 10 ms apart. Each probe targets a future update and carries its coflow and message ID. The sender advances the send time by the sink's estimated round-trip time and allows another 65 ms for the closing clock sample. The qdisc prioritizes each arriving probe independently. The per-update CSV records kernel dequeue coverage, replies, table publication and the measured table used at send time. The live delay estimator timestamps submission to the socket. The separate kernel trace measures the additional time to dequeue.
+
+Use `python experiment_control.py submit --compare-burst-sizes --repeats 2` to compare 20-byte and 28-byte UDP requests. Both DISCO arms use two priority rounds per burst and a 28-byte timestamped XDP reply. A compact request carries the 16-byte session ID and the 4-byte probe sequence. The sink adds the 8-byte timestamp to the reply. The sender uses the original burst timing, with per-update probes and weighted recovery disabled. The second repeat reverses the order. `burst-size-access.csv` reports synchronization and deadline counts for every offered update.
+
+Use `python experiment_control.py submit --compare-burst-rounds --repeats 2` to compare two, three and four rounds per burst. Every round sends one 20-byte request per sink. The within-burst spacing is 10 ms. Each repeat rotates the run order and uses a common TCP traffic seed across its three runs. `burst-rounds-access.csv` reports callback and socket timing for all offered updates.
+
+Use `python experiment_control.py submit --compare-app-intervals --repeats 2` to keep two compact priority rounds and vary the application interval across 20, 40 and 80 ms. The default measures 40 seconds at each rate, after 40 seconds of warmup. `app-interval-access.csv` scores every offer at fixed thresholds. For this seven-change workload, `python analyze_app_intervals.py CAMPAIGN` also measures skip streaks, old-reference sends, and the first 500 ms after each change.
+
+Use `python experiment_control.py submit --paired-recovery --repeats 2` for scheduled probes with weighted recovery versus ordinary two-round bursts. Both use 20-byte requests and 28-byte XDP replies. The application perturbs each interior update time independently by up to 45% of its nominal period. The first and last times are fixed so both arms get the same number of offers over the same interval. The control has a fixed 40 ms period. Jittered traces have nominal periods of 20, 40 and 80 ms. The probe calendar knows the nominal period and phase start. It adjusts future target times with a moving average of previously observed offer-time errors. Application random draws occur in the offer generator. The compact request carries the session and sequence. Sender records link that sequence to the intended update. Use `python analyze_paired_recovery.py CAMPAIGN` to check matching traces and score recovery after each switch.
 
 ## Live PICO + DISCO on Emulab
 
@@ -149,8 +180,11 @@ measures until that receiver's data actually dequeued. The sink XDP timestamp
 is recorded separately. Missing events have blank timing fields. The per-arm
 `run.json` summarizes the measured batches, excluding warmup.
 
-The CloudEx-style controller starts with skew + 10 ms of release headroom and
-adapts it using late receipts. Its initial headroom uses the configured skew.
+The two-probe comparison starts the CloudEx-style outbound controller at the
+project's fixed 12 ms release delay. The other live profiles use 12 ms for a
+15 ms completion budget and 20 ms otherwise. The controller adjusts the delay
+from receiver feedback. The configured network delays and future path changes
+are inputs to the testbed only and do not determine the release delay.
 The default completion deadline is skew + 15 ms, shared by the three arms.
 
 `measured-probe-budget.json` counts actual beacons in the measurement window.
@@ -444,7 +478,7 @@ percentiles. The prototype's ordinary FQ path does not emit DISCO appointments.
 Run the measurement regressions with Python's standard library:
 
 ```bash
-python3 -m unittest -v test_metrics.py
+python3 -m unittest -v tests.test_metrics
 ```
 
 ### PICO inversion phase sweep
@@ -483,3 +517,135 @@ To rebuild graphs for historical runs and future sweeps, run
 `python3 plot_pico_recovery.py` in the project directory with Matplotlib
 installed. Use `--results DIR --output DIR` to plot a single campaign.
 The PDF, PNG figures and CSV tables default to `pico-recovery-figures/`.
+
+### Irregular application updates with an equal probe budget
+
+Run `python experiment_control.py submit --equal-probe-budget --repeats 2`
+from the shared project directory. The worker runs four DISCO configurations
+on the same application trace and cross-traffic seed within each repeat.
+The application sends updates at irregular intervals averaging 40 ms. The
+prober uses the nominal cadence. Each configuration sends two 20-byte UDP
+probe requests per sink per target update, spaced 10 ms apart.
+
+| Configuration | Probe send times | Weighted recovery |
+| --- | --- | --- |
+| A | Common to all sinks | Off |
+| B | Common to all sinks | On |
+| C | Based on each sink's estimated RTT | Off |
+| D | Based on each sink's estimated RTT | On |
+
+The common send time uses the mean of the capped RTT estimates. This keeps
+the planned average lead equal for a given set of estimates. All four use
+the same probe priority and scheduler. To score a completed campaign, run
+`python analyze_paired_recovery.py results/<campaign>`. The summary counts
+every offered update. An update passes when all receivers finish within
+40 ms and their callback times are confirmed to be within 5 ms of each other.
+
+For the wider delay spread, add `--path-skew-ms 25` to the submit command.
+This adds 25 ms to sink-16 for the full campaign and toggles sink-1 between
+0 and 35 ms every five seconds. The default uses 10 ms and 0/20 ms.
+Compare completed campaigns with
+`python compare_equal_budget_delays.py ORIGINAL WIDER OUTPUT.csv`.
+The report verifies matching traces, TCP seeds and probe counts. For each
+steady phase it reports the measured fastest-to-slowest forward delay spread,
+the slowest forward delay and the application scores. It excludes the switch
+bracket and its first 500 ms from the steady measurements. The main scores in
+`equal-budget-summary.csv` include those updates.
+
+Scheduled probes publish checked reports in sequence. Each complete pair can
+publish once its replies and closing clock samples are available. At app send
+time, DISCO looks up the table for the coflow and message, then uses the
+latest table if the matching entry is unavailable. A change of reference,
+an unresolved report or a withdrawal clears retained entries. The sender
+checks expiry at selection and the qdisc checks it at installation.
+
+Weighted recovery records the age of the oldest probe behind its latest
+forecast in `evidence_age_ns`. A weighted plan expires by its source table's
+original expiry. The manifest identifies zero-hold sends made after a skip
+when evidence expired, no history existed or the evidence expired during
+installation. Compare two completed runs with
+`python compare_target_tables.py ORIGINAL REVISED OUTPUT.csv` to inspect
+table matches, weighted sends, zero-hold sends and callback results.
+
+In the equal-budget comparison, the Linux sender now submits all copies of
+an admitted update through `sendmmsg`. The manifest records the number of
+calls. A short send resubmits only the remaining copies. The qdisc still
+checks that all copies are present before releasing the reference packet.
+
+A withdrawal invalidates the old weighted forecast in the continuous recovery
+path. PICO can use the two adjacent probe rounds that triggered it while the
+closing clock check is pending. Both rounds must cover every sink and their
+opening-clock delay bounds must identify the same new slowest sink. The
+sender averages the two midpoint estimates for each path and rounds the
+resulting holds to the qdisc bucket. The plan carries the original probe age
+limit. If the evidence is incomplete or ambiguous, the post-skip sender can
+use explicitly recorded zero holds. Run `python audit_batched_recovery.py
+CAMPAIGN` to verify the provisional choices against the replies available at
+each decision, inspect kernel holds, and count actual batch submissions.
+
+## Compare DISCO with the application-ping SAGLU emulation
+
+Run `python experiment_control.py saglu --updates 300 --repeats 3` to submit
+the two-receiver comparison to the Ubuntu worker. Monitor it with
+`python experiment_control.py status JOB_ID`. The run uses sink-1 (A) and
+sink-16 (B) on the Emulab testbed. Both receive the same updates. The router
+adds the following one-way delays, in milliseconds.
+
+| Condition | A forward / return | B forward / return | Expected RTTs |
+|---|---|---|---|
+| Symmetric control | 10 / 10 | 30 / 30 | 20 and 60 |
+| Asymmetric | 10 / 30 | 30 / 10 | 40 and 40 |
+
+Both methods use the same application updates and seeded schedule. Only DISCO
+loads its sender module and the PICO receiver XDP programs. The SAGLU paper
+polled a game server for player pings and configured FreeBSD dummynet. Its
+evaluation used a 5-second adaptation interval and a 600 ms eligibility limit.
+See [Zander, Leeder and Armitage, section 4 and section 6.2.3](https://doi.org/10.1145/1178477.1178493).
+
+Our Linux emulation polls a UDP server's player table. The server averages up
+to 16 recent update-to-ACK times per player using its own monotonic clock.
+The controller excludes pings at or above 600 ms. To replace an absolute
+queue delay, it removes the known artificial hold from each RTT sample and
+sets the faster player's delay to the gap from the largest eligible path RTT.
+The 16-sample window, this accounting rule, and placing the entire added
+delay on outbound UDP traffic are implementation choices. Stock Linux
+prio/netem applies the per-player delays. Management-clock exchanges serve
+only the offline first-read scoring. Player RTTs include the installed delay.
+
+Each method gets 100 warmup updates. The measured updates use a nominal
+40 ms interval with jitter. The experiment uses fixed path delays within each
+condition and no added cross traffic. It records both applications' first
+socket reads. A joint success requires the upper clock bounds on their
+separation and on time from update creation to the last read to meet the
+specified limits. Every measured offer counts in the denominator.
+
+The worker writes per-repeat counts and measured path delays to
+`results/live-JOB_ID/comparison.csv`. After completion, run
+`python analyze_saglu.py results/live-JOB_ID` to check the RTT decisions
+against the recorded application pings and netem packet counts and write `pooled.csv`.
+The RTT columns in `comparison.csv` use the path estimate after removing the
+installed hold for the SAGLU arm. The application RTT columns in `pooled.csv`
+give the full measured RTT. Older runs containing `rtt-gap` or `half-rtt-gap`
+are XDP-based RTT controls and should be cited only as such.
+
+### Stress tests and receiver scaling
+
+`python experiment_control.py saglu --case forward-inversion --updates 300 --repeats 3`
+runs both methods for the selected condition. The 19 condition names and their
+configured forward and return delays are in `saglu_matrix.py`. Waveform cases
+use one-second steps. Inversion cases switch at three and six seconds. Keep
+enough measured updates to cover the last change.
+
+Each method gets its own router queues, receiver captures, application receipts
+and sender measurements. Return paths with identical trajectories share a
+router queue. The two TCP stress cases use competing PSSS TCP traffic and a
+100 Mb/s netem rate limit on the affected forward branch. Compare achieved
+throughput during the measured offers. Random netem loss and jitter produce
+independent realizations across runs. The seed pairs the application schedule
+and, where used, the competing workload.
+
+Pass a directory containing a `jobs.json` mapping from case names to queue IDs
+to `python plot_saglu_suite.py DIRECTORY`. Add `--follow` to regenerate figures
+and tables as jobs finish. The report includes verified arms, a row per paired
+repeat in `repeats.csv` for each method, and curves for confirmed first reads,
+deadlines, recovery, scale and load.

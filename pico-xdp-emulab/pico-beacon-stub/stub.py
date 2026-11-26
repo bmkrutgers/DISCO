@@ -49,17 +49,21 @@ def attach(prog_fd, dev, mode):
     return fd
 
 
-def serve(cfg, source):
+def attach_program(cfg, source, token, dev):
     from bcc import BPF
-    token = bytes.fromhex(cfg["session"])
-    dev = interface_for(cfg["sink"])
     program = configuration(cfg["router"], cfg["sink"], token)
     program += source
     bpf = BPF(text=program)
     func = bpf.load_func("pico_ingress", BPF.XDP)
+    return attach(func.fd, dev, cfg["mode"])
+
+
+def serve(cfg, source):
+    token = bytes.fromhex(cfg["session"])
+    dev = interface_for(cfg["sink"])
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as control:
         control.bind((cfg["management"], 0))
-        fd = attach(func.fd, dev, cfg["mode"])
+        fd = None if cfg["mode"] == "clock-only" else attach_program(cfg, source, token, dev)
         try:
             print(json.dumps(dict(ready=True, interface=dev, mode=cfg["mode"],
                                   control=control.getsockname())), flush=True)
@@ -73,7 +77,8 @@ def serve(cfg, source):
                     _, seq, tx = CAL.unpack(data)
                     control.sendto(CAL_REPLY.pack(token, seq, tx, rx, time.monotonic_ns()), peer)
         finally:
-            os.close(fd)  # releases only this XDP link, including after SSH EOF
+            if fd is not None:
+                os.close(fd)  # releases only this XDP link, including after SSH EOF
 
 
 if __name__ == "__main__":

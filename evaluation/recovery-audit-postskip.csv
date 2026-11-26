@@ -1,0 +1,12 @@
+repeat,message,origin,step,added_sink1_ms,expected_reference,used_reference,hold_sink1_ms,gap_low_ms,gap_high_ms,completion_low_ms,completion_high_ms
+rep-01,129,weighted,1,35,sink-1,sink-16,25.0,34.906575,35.59989,65.535183,65.953178
+rep-01,254,weighted,2,0,sink-16,sink-1,0.0,34.624632,35.599655,37.253854,37.805809
+rep-01,505,measured,4,0,sink-16,sink-16,25.0,0.615515,1.591873,26.366123,26.838124
+rep-01,629,measured,5,35,sink-1,sink-1,0.0,0.138248,0.828044,39.696995,40.077507
+rep-01,879,weighted,7,35,sink-1,sink-1,0.0,0.827719,1.698555,36.066136,36.535844
+rep-02,130,weighted,1,35,sink-1,sink-16,25.0,34.833829,35.528552,62.465183,62.797807
+rep-02,255,weighted,2,0,sink-16,sink-1,0.0,34.606646,35.615389,39.975192,40.476809
+rep-02,379,weighted,3,35,sink-1,sink-1,0.0,0.0,0.557878,36.204012,36.546651
+rep-02,504,measured,4,0,sink-16,sink-16,25.0,0.0,0.641847,26.237364,26.492663
+rep-02,754,measured,6,0,sink-16,sink-16,25.0,0.0,0.68871,26.074661,26.490968
+rep-02,880,weighted,7,35,sink-1,sink-1,0.0,0.0,0.745533,38.308597,38.831363

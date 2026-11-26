@@ -1,0 +1,13 @@
+design,campaign,arm,completed_repeats,app_interval_ms,added_forward_delay_ms,offered,sync1,crosses_1ms,confirmed_over_1ms,deadline40,joint_5ms_40ms,skipped,longest_skip_streak,skip_reasons
+Barrier,pico-plan-policies-20261123-205637-c3f80e,disco-barrier,3,40,10,3000,2049,35,51,2135,2085,864,3,"{""stale-probe"": 773, ""barrier-timeout"": 47, ""withdrawn"": 44}"
+Early predictor,pico-plan-policies-20261123-205637-c3f80e,disco-predictor,3,40,10,3000,2045,18,36,2099,2063,901,13,"{""stale-probe"": 749, ""barrier-timeout"": 52, ""withdrawn"": 44, ""predicted-change"": 56}"
+Same-run basic DISCO,pico-plan-policies-20261123-205637-c3f80e,disco,3,40,10,3000,2833,50,73,2956,2885,41,3,"{""withdrawn"": 41}"
+"Adaptive, 80 ms added path delay",pico-cadence-20261124-050125-8cec44,disco-adaptive,1,40,80,1000,961,1,34,0,0,4,2,"{""unavailable"": 3, ""withdrawn"": 1}"
+Continuous plus batch-linked,live-20261125-013923-aea887c4,disco,1,40,10,1000,767,179,46,992,985,8,2,"{""withdrawn"": 6, ""unavailable"": 2}"
+Continuous plus weighted recovery,live-20261125-020235-d5cd8b76,disco,1,40,10,1000,789,170,34,993,985,7,1,"{""withdrawn"": 6, ""unavailable"": 1}"
+Scheduled pair plus weighted recovery,live-20261125-050721-613a9f20,disco,1,40,10,1000,818,150,25,993,985,7,1,"{""unavailable"": 6, ""withdrawn"": 1}"
+CloudEx-style receiver release,live-20261125-050721-613a9f20,cloudex-continuous,1,40,10,1000,445,19,534,998,624,0,0,{}
+Two compact priority probes,live-20261125-063043-693af9d2,disco-rounds-2,2,40,10,2000,1811,92,68,1971,1921,26,3,"{""withdrawn"": 26}"
+Three compact priority probes,live-20261125-063043-693af9d2,disco-rounds-3,2,40,10,2000,1778,109,75,1962,1914,37,3,"{""withdrawn"": 37}"
+Four compact priority probes,live-20261125-063043-693af9d2,disco-rounds-4,2,40,10,2000,1779,121,60,1960,1917,39,3,"{""withdrawn"": 39}"
+Original two-probe bursts,pico-cadence-20261124-062734-104632/all-conditions/changing-paths,disco,3,40,10,15000,13730,468,549,14747,14364,240,3,"{""withdrawn"": 240}"

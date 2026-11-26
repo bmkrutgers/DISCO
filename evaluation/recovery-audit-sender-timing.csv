@@ -1,0 +1,4 @@
+deadline,offers,app_first_to_last_send_stamp_ms,creation_to_ack_ms,ack_to_first_send_ms,first_send_to_batch_ready_ms,batch_ready_to_eligible_ms,eligible_to_dequeue_ms,creation_to_ref_dequeue_ms,ref_dequeue_to_last_callback_upper_ms
+confirmed late,206,4.3601,0.8243,0.0097,4.3799,0.526,0.0039,5.9053,35.7721
+confirmed timely,665,0.3195,0.1745,0.0088,0.3308,0.4492,0.0035,1.2317,35.7496
+uncertain deadline,26,3.0395,0.7424,0.0096,3.0637,0.4755,0.0043,4.4446,35.7484

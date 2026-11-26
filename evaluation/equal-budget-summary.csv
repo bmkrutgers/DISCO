@@ -1,0 +1,5 @@
+design,repeats,offered,joint,joint_pct,sync1_pct,switches,recovered,median_recovery_ms,skipped,after_skip,next_delivered,next_joint,longest_skip,weighted_sends,weighted_joint,target_probe_dequeues,target_probe_replies,probes_per_s_per_sink
+A,2,2000,1959,97.95,88.55,14,14,165.4365,22,22,13,13,3,0,0,64000,64000,50.01953125
+B,2,2000,1965,98.25,88.65,14,14,133.51749999999998,14,14,14,12,1,9,7,64000,64000,50.01171875
+C,2,2000,1962,98.1,89.15,14,14,144.8155,20,20,13,13,3,0,0,64000,64000,50.00234375
+D,2,2000,1966,98.3,87.75,14,14,129.2575,13,13,13,11,1,10,8,64000,64000,50.0203125

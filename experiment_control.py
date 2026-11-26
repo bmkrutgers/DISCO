@@ -62,10 +62,53 @@ def experiment_args(request, output):
 
 
 def submit(settings):
+    scheduled = settings.pop('scheduled_probes', False)
+    sizes = settings.pop('compare_burst_sizes', False)
+    rounds = settings.pop('compare_burst_rounds', False)
+    intervals = settings.pop('compare_app_intervals', False)
+    recovery = settings.pop('paired_recovery', False)
+    factorial = settings.pop('equal_probe_budget', False)
+    stress = settings.pop('stress_cloudex', False)
+    skew = settings.pop('path_skew_ms', None)
+    if stress and (factorial or settings.get('resume_paired') or not settings['changes']):
+        raise ValueError('The CloudEx stress comparison requires fresh arms and path changes')
+    if skew is not None and (not (factorial or stress) or type(skew) is not int or not 1 <= skew <= 250):
+        raise ValueError('Use --path-skew-ms 1..250 with --equal-probe-budget or --stress-cloudex')
+    if factorial or stress:
+        recovery = True
+    resumed = settings.pop('resume_paired', None)
+    if resumed:
+        recovery = True
+    if recovery:
+        if scheduled or sizes or rounds or intervals or settings['profile'] != 'two-probe':
+            raise ValueError('Select paired recovery alone with the two-probe profile')
+        intervals = True
+    if (sizes or rounds or intervals) and (scheduled or sum((sizes, rounds, intervals)) > 1 or settings['profile'] != 'two-probe'):
+        raise ValueError('Select one burst comparison with the unscheduled two-probe profile')
+    if scheduled and settings['profile'] != 'two-probe':
+        raise ValueError('Scheduled probes require the two-probe profile')
     job_id = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-') + uuid.uuid4().hex[:8]
     experiment_args(settings, ROOT/'results'/job_id)
     job = QUEUE/job_id
     job.mkdir(parents=True)
+    if scheduled:
+        write_json(job/'scheduled-probes.json', True)
+    if sizes:
+        write_json(job/'compare-burst-sizes.json', True)
+    if rounds:
+        write_json(job/'compare-burst-rounds.json', True)
+    if intervals:
+        write_json(job/'compare-app-intervals.json', True)
+    if recovery:
+        write_json(job/'paired-recovery.json', True)
+    if factorial:
+        write_json(job/'equal-probe-budget.json', True)
+    if stress:
+        write_json(job/'stress-cloudex.json', True)
+    if skew is not None:
+        write_json(job/'path-skew-ms.json', skew)
+    if resumed:
+        write_json(job/'resume-paired.json', resumed)
     write_json(job/'queued.json', settings)
     print('Queued', job_id)
 
@@ -182,13 +225,49 @@ def main():
     add.add_argument('--deadline-ms', type=int, choices=(15,25), default=15)
     add.add_argument('--cross-mbps', type=int, default=100)
     add.add_argument('--stable', dest='changes', action='store_false')
+    add.add_argument('--scheduled-probes', action='store_true')
+    add.add_argument('--compare-burst-sizes', action='store_true')
+    add.add_argument('--compare-burst-rounds', action='store_true')
+    add.add_argument('--compare-app-intervals', action='store_true')
+    add.add_argument('--paired-recovery', action='store_true')
+    add.add_argument('--equal-probe-budget', action='store_true')
+    add.add_argument('--stress-cloudex', action='store_true')
+    add.add_argument('--path-skew-ms', type=int, help='fixed delay on sink-16; sink-1 alternates between zero and this delay plus 10 ms')
+    add.add_argument('--resume-paired', metavar='CAMPAIGN', help='reuse completed paired recovery arms under results/')
     add.add_argument('--step-seconds', type=int, default=5)
     subs.add_parser('status').add_argument('job_id', nargs='?')
     subs.add_parser('worker')
     subs.add_parser('check-access')
+    gst = subs.add_parser('gstreamer', help='run the stock GStreamer RTP comparison on the Linux worker')
+    gst.add_argument('--preflight-only', action='store_true')
+    gst.add_argument('--install', action='store_true', help='install missing Ubuntu GStreamer packages')
+    gst.add_argument('--smoke', action='store_true', help='short two-receiver transport check')
+    gst.add_argument('--updates', type=int, default=2000)
+    gst.add_argument('--repeats', type=int, default=3)
+    saglu = subs.add_parser('saglu', help='compare DISCO and a SAGLU application-ping emulation')
+    saglu.add_argument('--updates', type=int, default=300)
+    saglu.add_argument('--repeats', type=int, default=3)
+    saglu.add_argument('--case', help='condition from saglu_matrix.CASES')
     args = vars(parser.parse_args())
     action = args.pop('action')
-    if action == 'submit':
+    if action == 'saglu' and args.get('case'):
+        from experiments.comparisons.saglu.saglu_matrix import CASES, REVIEW_CASES
+        if args['case'] not in CASES and args['case'] not in REVIEW_CASES:
+            parser.error('Unknown SAGLU condition')
+    if action in ('gstreamer','saglu'):
+        if not 1 <= args['updates'] <= 5000 or not 1 <= args['repeats'] <= 20:
+            parser.error('Use 1..5000 updates and 1..20 repeats')
+        if action == 'gstreamer' and not (args['smoke'] or args['preflight_only']) and args['updates'] < 175:
+            parser.error('The comparison needs at least 175 offers for one five-second path change')
+        key = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-') + uuid.uuid4().hex[:8]
+        job = QUEUE/key
+        job.mkdir(parents=True)
+        write_json(job/(action+'.json'), args)
+        # The installed worker accepts this envelope and launches the current runner.
+        write_json(job/'queued.json', dict(profile='two-probe', updates=args['updates'], repeats=args['repeats'],
+                                           cross_mbps=0, deadline_ms=15, changes=False, step_seconds=5))
+        print('Queued', key)
+    elif action == 'submit':
         submit(args)
     elif action == 'status':
         status(args['job_id'])

@@ -19,7 +19,7 @@ static inline void swap_byte(byte *a, byte *b)
 
 /* 0 passes the original frame; 1 transmits the modified frame on the RX NIC. */
 static __attribute__((always_inline)) inline int
-beacon_reply(byte *eth, byte *end, nsec ingress_ns)
+beacon_ip_offset(byte *eth, byte *end, unsigned int payload_bytes)
 {
     const byte router_ip[4] = ROUTER_BYTES;
     const byte sink_ip[4] = SINK_BYTES;
@@ -28,6 +28,7 @@ beacon_reply(byte *eth, byte *end, nsec ingress_ns)
         return 0;
     unsigned int protocol = word(eth + 12);
     byte *ip = eth + 14;
+    int offset = 14;
 #pragma unroll
     for (int i = 0; i < 2; i++) {
         if (protocol == 0x8100 || protocol == 0x88a8) {
@@ -35,11 +36,12 @@ beacon_reply(byte *eth, byte *end, nsec ingress_ns)
                 return 0;
             protocol = word(ip + 2);
             ip += 4;
+            offset += 4;
         }
     }
     /* 20 IPv4 + 8 UDP + 28 PICO. Ignore options and fragments. */
-    if (protocol != 0x0800 || ip + 56 > end || ip[0] != 0x45 ||
-        ip[9] != 17 || word(ip + 2) != 56 || (word(ip + 6) & 0x3fff))
+    if (protocol != 0x0800 || ip + 28 + payload_bytes > end || ip[0] != 0x45 ||
+        ip[9] != 17 || word(ip + 2) != 28 + payload_bytes || (word(ip + 6) & 0x3fff))
         return 0;
 #pragma unroll
     for (int i = 0; i < 4; i++) {
@@ -47,7 +49,7 @@ beacon_reply(byte *eth, byte *end, nsec ingress_ns)
             return 0;
     }
     byte *udp = ip + 20;
-    if (word(udp + 2) != 49103 || word(udp + 4) != 36)
+    if (word(udp + 2) != 49103 || word(udp + 4) != 8 + payload_bytes)
         return 0;
     byte *payload = udp + 8;
 #pragma unroll
@@ -55,11 +57,52 @@ beacon_reply(byte *eth, byte *end, nsec ingress_ns)
         if (payload[i] != session[i])
             return 0;
     }
+    return offset;
+}
+
+/* All packet pointers must be reloaded after XDP grows the frame. */
+static __attribute__((always_inline)) inline int
+expand_beacon(byte *eth, byte *end, int offset)
+{
+    if (offset != 14 && offset != 18 && offset != 22)
+        return 0;
+    byte *ip = eth + offset;
+    if (ip + 56 > end)
+        return 0;
+    ip[3] = 56;
+    ip[25] = 36;
+    ip[10] = ip[11] = 0;
+    u32p sum = 0;
+#pragma unroll
+    for (int i = 0; i < 20; i += 2)
+        sum += word(ip+i);
+    sum = (sum & 65535) + (sum >> 16);
+    sum = ~(sum + (sum >> 16)) & 65535;
+    ip[10] = sum >> 8;
+    ip[11] = (byte)sum;
+#pragma unroll
+    for (int i = 48; i < 56; i++)
+        ip[i] = 0;
+    return 1;
+}
+
+static __attribute__((always_inline)) inline int
+beacon_reply(byte *eth, byte *end, nsec ingress_ns)
+{
+    int offset = beacon_ip_offset(eth, end, 28);
+    if (offset != 14 && offset != 18 && offset != 22)
+        return 0;
+    byte *ip = eth + offset;
+    if (ip + 56 > end)
+        return 0;
+    byte *udp = ip + 20, *payload = udp + 8;
     /* An application batch uses the same 32-bit sequence as the data and
      * tags the request with "BATC" and its nonzero 32-bit coflow. */
     u32p tag = ((u32p)word(payload+20) << 16) | word(payload+22);
     u32p flow = ((u32p)word(payload+24) << 16) | word(payload+26);
-    if (flow ? tag != 0x42415443U : tag != 0)
+    /* Scheduled requests carry an S prefix and the target application ID. */
+    int scheduled = (tag >> 24) == 0x53 && (tag & 0xffffffU);
+    if (flow ? (tag != 0x42415443U && !scheduled) : tag != 0)
         return 0;
 #pragma unroll
     for (int i = 0; i < 8; i++)

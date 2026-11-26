@@ -1,0 +1,7 @@
+repeat,probes_per_sink_per_burst,request_payload_bytes,offered,bounded,sync_1ms,sync_5ms,deadline_30ms,deadline_40ms,joint_5ms_30ms,joint_5ms_40ms,skipped,missing,unbounded,longest_skip_streak,attempted_probes,probe_replies,probes_per_s_per_sink,reported_rounds,dequeued_rounds,path_changes,detected_changes,median_new_reference_upper_ms,median_report_interval_ms,tcp_mbps
+rep-01,2,20,1000,984,864,963,972,984,963,963,14,0,2,2,13312,13312,10.05,832,832,7,7,192.99,197.25,328.31
+rep-01,3,20,1000,982,836,959,968,982,959,959,18,0,0,3,19248,19248,14.52,1203,1203,7,7,248.38,205.13,328.58
+rep-01,4,20,1000,982,844,963,969,982,963,963,18,0,0,3,23296,23296,17.58,1456,1456,7,7,188.11,225.49,328.3
+rep-02,2,20,1000,987,947,958,969,987,958,958,12,0,1,3,13184,13184,9.99,824,824,7,7,266.34,199.59,42.51
+rep-02,3,20,1000,980,942,955,965,980,955,955,19,0,1,3,18528,18528,13.97,1158,1158,7,7,250.83,213.63,42.24
+rep-02,4,20,1000,978,935,954,960,978,954,954,21,0,1,3,23808,23808,17.97,1488,1488,7,7,296.66,221.27,42.24

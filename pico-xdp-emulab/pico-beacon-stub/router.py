@@ -25,8 +25,8 @@ def beacon_sockets(stack, paths):
     return socks
 
 
-def send_round(socks, token, seq, grouped):
-    beacon = BEACON.pack(token, seq, 0)
+def send_round(socks, token, seq, grouped, request_bytes=28):
+    beacon = BEACON.pack(token, seq, 0)[:request_bytes]
     sent = {}
     for sock, role in socks.items():
         stamp = time.monotonic_ns()
@@ -74,7 +74,7 @@ def forward_bounds(tx, rx, reply, before, after):
     return (low, high) if low <= high else None
 
 
-def capture(paths, token, rounds, hz, *, first_seq=0, on_reply=None):
+def capture(paths, token, rounds, hz, *, first_seq=0, on_reply=None, request_bytes=28):
     interval = round(1e9/hz)
     before, after, clocks = {}, {}, {}
     for role, path in paths.items():
@@ -90,7 +90,7 @@ def capture(paths, token, rounds, hz, *, first_seq=0, on_reply=None):
         while True:
             now = time.monotonic_ns()
             if seq < stop_seq and now >= next_tx:
-                for role, stamp in send_round(socks, token, seq, grouped).items():
+                for role, stamp in send_round(socks, token, seq, grouped, request_bytes).items():
                     tx[role, seq] = stamp
                 seq += 1
                 next_tx = time.monotonic_ns() + interval

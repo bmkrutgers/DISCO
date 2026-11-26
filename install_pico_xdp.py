@@ -84,6 +84,9 @@ def reports(cfg, on_reply=None):
             while not initialized.wait(.05):
                 if stopped.is_set():
                     return
+            if cfg.get('scheduled_probes'):
+                from pico_scheduled_probes import pump as scheduled_pump
+                return scheduled_pump(cfg, socks, lambda: clocks, stopped, output, on_reply)
             pending = OrderedDict()
             seq = 0
             limit = rounds * cfg['bursts']
@@ -342,8 +345,8 @@ def beacon_sockets(stack, paths):
     return socks
 
 
-def send_round(socks, token, seq, grouped):
-    beacon = BEACON.pack(token, seq, 0)
+def send_round(socks, token, seq, grouped, request_bytes=28):
+    beacon = BEACON.pack(token, seq, 0)[:request_bytes]
     sent = {}
     for sock, role in socks.items():
         stamp = time.monotonic_ns()
@@ -391,7 +394,7 @@ def forward_bounds(tx, rx, reply, before, after):
     return (low, high) if low <= high else None
 
 
-def capture(paths, token, rounds, hz, *, first_seq=0, on_reply=None):
+def capture(paths, token, rounds, hz, *, first_seq=0, on_reply=None, request_bytes=28):
     interval = round(1e9/hz)
     before, after, clocks = {}, {}, {}
     for role, path in paths.items():
@@ -407,7 +410,7 @@ def capture(paths, token, rounds, hz, *, first_seq=0, on_reply=None):
         while True:
             now = time.monotonic_ns()
             if seq < stop_seq and now >= next_tx:
-                for role, stamp in send_round(socks, token, seq, grouped).items():
+                for role, stamp in send_round(socks, token, seq, grouped, request_bytes).items():
                     tx[role, seq] = stamp
                 seq += 1
                 next_tx = time.monotonic_ns() + interval
@@ -575,6 +578,8 @@ def events(cfg, *, withdraw=None, on_continuous_reply=None):
             if stream is None:
                 watch = ReferenceWatch(prior, withdraw) if withdraw is not None and prior else None
                 options = {'on_reply': watch.reply} if watch else {}
+                if 'burst_request_bytes' in cfg:
+                    options['request_bytes'] = cfg['burst_request_bytes']
                 report = capture(paths, token, cfg["rounds"], cfg["hz"], first_seq=first_seq, **options)
                 if watch and watch.trigger:
                     report['withdrawal'] = watch.trigger
@@ -585,6 +590,8 @@ def events(cfg, *, withdraw=None, on_continuous_reply=None):
             decision = time.monotonic_ns()
             prior = forecast(report["samples"], paths, first_seq-1, decision, cfg["session"],
                              version+1, cfg["max_age_ms"]*10**6)
+            if cfg.get('scheduled_probes') and any(r['status'] != 'ok' for r in report['samples']):
+                prior = None
             if prior:
                 version += 1
                 if frozen is None:
@@ -1478,6 +1485,13 @@ class PacketTests(unittest.TestCase):
 __declspec(dllexport)
 #endif
 int handle(byte *p, int len, nsec t) { return beacon_reply(p,p+len,t); }
+#ifdef _WIN32
+__declspec(dllexport)
+#endif
+int compact(byte *p, int len, nsec t) {
+    int off = beacon_ip_offset(p,p+len,20);
+    return off && expand_beacon(p,p+len+8,off) && beacon_reply(p,p+len+8,t);
+}
 """)
         # CC may include a driver subcommand, e.g. "zig cc".
         cc = shlex.split(os.environ.get("CC", "cc"))
@@ -1524,13 +1538,35 @@ int handle(byte *p, int len, nsec t) { return beacon_reply(p,p+len,t); }
                     frame(fragment=8192),pkt[:-1]+b"\1", *(pkt[:n] for n in range(len(pkt)))]:
             self.assertEqual(self.apply(bad), (0,bad))
 
+    def test_compact_request_produces_identical_full_reply(self):
+        fn = self.dll.compact
+        fn.argtypes = self.fn.argtypes
+        for tags in [(), (0x8100,), (0x88a8,0x8100)]:
+            full = frame(tags)
+            ip = 14+4*len(tags)
+            pkt = bytearray(full[:-8])
+            pkt[ip+3], pkt[ip+25] = 48,28
+            pkt[ip+10:ip+12] = b'\0\0'
+            pkt[ip+10:ip+12] = struct.pack('!H',checksum(pkt[ip:ip+20]))
+            buf = ctypes.create_string_buffer(bytes(pkt),len(full))
+            self.assertEqual(fn(buf,len(pkt),0x0102030405060708),1)
+            self.assertEqual(buf.raw,self.apply(full)[1])
+            pkt[ip+28] ^= 1
+            bad = ctypes.create_string_buffer(bytes(pkt),len(full))
+            self.assertEqual(fn(bad,len(pkt),0),0)
+
     def test_paired_beacon_preserves_data_message_id_on_echo(self):
         pkt = frame()
         paired = pkt[:-8] + struct.pack('!II', 0x42415443, 918)
         action, reply = self.apply(paired)
         self.assertEqual(action, 1)
         self.assertEqual(BEACON.unpack(reply[-28:]), (TOKEN,33,0x0102030405060708))
-        for tag,flow in ((0,918),(0x42415443,0),(1234,918)):
+        scheduled = pkt[:-8] + struct.pack('!II', 0x53000017, 918)
+        self.assertEqual(self.apply(scheduled), (1,reply))
+        for packet in (scheduled, reply):
+            self.assertEqual(struct.unpack_from('!H', packet, 16)[0], 56)
+            self.assertEqual(struct.unpack_from('!H', packet, 38)[0]-8, 28)
+        for tag,flow in ((0,918),(0x42415443,0),(1234,918),(0x53000000,918),(0x53000017,0)):
             bad = pkt[:-8] + struct.pack('!II', tag, flow)
             self.assertEqual(self.apply(bad), (0,bad))
 
@@ -1739,7 +1775,20 @@ int pico_ingress(struct xdp_md *ctx)
     nsec arrival = bpf_ktime_get_ns();
     byte *data = (byte *)(long)ctx->data;
     byte *end = (byte *)(long)ctx->data_end;
+#ifdef PICO_COMPACT_REQUEST
+    int offset = beacon_ip_offset(data, end, 20);
+    if (!offset)
+        return XDP_PASS;
+    if (bpf_xdp_adjust_tail(ctx, 8))
+        return XDP_DROP;
+    data = (byte *)(long)ctx->data;
+    end = (byte *)(long)ctx->data_end;
+    if (!expand_beacon(data, end, offset))
+        return XDP_DROP;
+    return beacon_reply(data, end, arrival) ? XDP_TX : XDP_DROP;
+#else
     return beacon_reply(data, end, arrival) ? XDP_TX : XDP_PASS;
+#endif
 }
 ''',
 'pico-beacon-stub/beacon.h': r'''/* PICO IPv4 beacon, UDP/49103, on a single experiment interface.
@@ -1763,7 +1812,7 @@ static inline void swap_byte(byte *a, byte *b)
 
 /* 0 passes the original frame; 1 transmits the modified frame on the RX NIC. */
 static __attribute__((always_inline)) inline int
-beacon_reply(byte *eth, byte *end, nsec ingress_ns)
+beacon_ip_offset(byte *eth, byte *end, unsigned int payload_bytes)
 {
     const byte router_ip[4] = ROUTER_BYTES;
     const byte sink_ip[4] = SINK_BYTES;
@@ -1772,6 +1821,7 @@ beacon_reply(byte *eth, byte *end, nsec ingress_ns)
         return 0;
     unsigned int protocol = word(eth + 12);
     byte *ip = eth + 14;
+    int offset = 14;
 #pragma unroll
     for (int i = 0; i < 2; i++) {
         if (protocol == 0x8100 || protocol == 0x88a8) {
@@ -1779,11 +1829,12 @@ beacon_reply(byte *eth, byte *end, nsec ingress_ns)
                 return 0;
             protocol = word(ip + 2);
             ip += 4;
+            offset += 4;
         }
     }
     /* 20 IPv4 + 8 UDP + 28 PICO. Ignore options and fragments. */
-    if (protocol != 0x0800 || ip + 56 > end || ip[0] != 0x45 ||
-        ip[9] != 17 || word(ip + 2) != 56 || (word(ip + 6) & 0x3fff))
+    if (protocol != 0x0800 || ip + 28 + payload_bytes > end || ip[0] != 0x45 ||
+        ip[9] != 17 || word(ip + 2) != 28 + payload_bytes || (word(ip + 6) & 0x3fff))
         return 0;
 #pragma unroll
     for (int i = 0; i < 4; i++) {
@@ -1791,7 +1842,7 @@ beacon_reply(byte *eth, byte *end, nsec ingress_ns)
             return 0;
     }
     byte *udp = ip + 20;
-    if (word(udp + 2) != 49103 || word(udp + 4) != 36)
+    if (word(udp + 2) != 49103 || word(udp + 4) != 8 + payload_bytes)
         return 0;
     byte *payload = udp + 8;
 #pragma unroll
@@ -1799,11 +1850,52 @@ beacon_reply(byte *eth, byte *end, nsec ingress_ns)
         if (payload[i] != session[i])
             return 0;
     }
+    return offset;
+}
+
+/* All packet pointers must be reloaded after XDP grows the frame. */
+static __attribute__((always_inline)) inline int
+expand_beacon(byte *eth, byte *end, int offset)
+{
+    if (offset != 14 && offset != 18 && offset != 22)
+        return 0;
+    byte *ip = eth + offset;
+    if (ip + 56 > end)
+        return 0;
+    ip[3] = 56;
+    ip[25] = 36;
+    ip[10] = ip[11] = 0;
+    u32p sum = 0;
+#pragma unroll
+    for (int i = 0; i < 20; i += 2)
+        sum += word(ip+i);
+    sum = (sum & 65535) + (sum >> 16);
+    sum = ~(sum + (sum >> 16)) & 65535;
+    ip[10] = sum >> 8;
+    ip[11] = (byte)sum;
+#pragma unroll
+    for (int i = 48; i < 56; i++)
+        ip[i] = 0;
+    return 1;
+}
+
+static __attribute__((always_inline)) inline int
+beacon_reply(byte *eth, byte *end, nsec ingress_ns)
+{
+    int offset = beacon_ip_offset(eth, end, 28);
+    if (offset != 14 && offset != 18 && offset != 22)
+        return 0;
+    byte *ip = eth + offset;
+    if (ip + 56 > end)
+        return 0;
+    byte *udp = ip + 20, *payload = udp + 8;
     /* An application batch uses the same 32-bit sequence as the data and
      * tags the request with "BATC" and its nonzero 32-bit coflow. */
     u32p tag = ((u32p)word(payload+20) << 16) | word(payload+22);
     u32p flow = ((u32p)word(payload+24) << 16) | word(payload+26);
-    if (flow ? tag != 0x42415443U : tag != 0)
+    /* Scheduled requests carry an S prefix and the target application ID. */
+    int scheduled = (tag >> 24) == 0x53 && (tag & 0xffffffU);
+    if (flow ? (tag != 0x42415443U && !scheduled) : tag != 0)
         return 0;
 #pragma unroll
     for (int i = 0; i < 8; i++)
@@ -2148,11 +2240,13 @@ if __name__ == "__main__":
 
 def install(dest):
     old = {
-        "pico-beacon-stub/test_stub.py": {"87ccd44ae0bdb679449713e52bb8b3dc66b82e2c9edd6f2b26600f8c6de7b9cd"},
-        "pico-beacon-stub/beacon.h": {"2542ae3db99b152255e858fe29a613a18cc1df5d73cc59b38b00b9c97d1a8312"},
+        "pico-beacon-stub/ingress.c": {"8387fc85eee70f7a6b30e1eef3fa3b16b86409d51fba14fa75af7e86b0f4d35e"},
+        "pico-beacon-stub/continuous.py": {"3510675dba637b865c6829b8e1b067f1ad1a45b6252aaf6afdd0e5479567fd1e"},
+        "pico-beacon-stub/test_stub.py": {"42561abf3dbeb463eacda26b1f4177f179964fb018853d248744514fcf88bac6", "79b812fc8547665cf4def64d53d96796a68f9808d02e6877746f5b58a842b9d5", "87ccd44ae0bdb679449713e52bb8b3dc66b82e2c9edd6f2b26600f8c6de7b9cd"},
+        "pico-beacon-stub/beacon.h": {"8f555ca2acc71ee916a8ab2c44a9923195792b7275dded84f9eadf3b4947fa15", "0fad49ca9cd490e7e13658830fa9ab1eca7504a13637f57e70e48f1d179ec7eb", "2542ae3db99b152255e858fe29a613a18cc1df5d73cc59b38b00b9c97d1a8312"},
         "pico-beacon-stub/inversion.py": {"1e51dc2fd8ba95aa5ac3615475b2ba7662e9bad69f01d0a8fa3da68bf9d2643d"},
-        "pico-beacon-stub/router.py": {"d704e597c0515945d554d06ca8031b073db7b2d5680c7b0719dc2bc383557eff", "ab6896d15e867be262f8483bad581e8d37f74275bff90342fc7edad1142efd0f"},
-        "pico-beacon-stub/service.py": {"22b8b0019047e42c7c6b3a50a8ed9b783e1317f2ea8824b2d41e16165db7b464", "2f7460f44c13d696cc4377a0b1cdb975e2daf74bfe26daae9995c3808562dc72", "5126848e9646849d0e1da4cd50f6562fe1fea94c64be013834bae0516546e6e3"},
+        "pico-beacon-stub/router.py": {"af3cf716a718266b05d5dde53d3df3cb39d3389f06c5173a5724cc3105e038ac", "d704e597c0515945d554d06ca8031b073db7b2d5680c7b0719dc2bc383557eff", "ab6896d15e867be262f8483bad581e8d37f74275bff90342fc7edad1142efd0f"},
+        "pico-beacon-stub/service.py": {"c5f154504a83947f4a2176f8de4efac8ada6fcab4c8ea7b9ad7e417be81a3400", "440c0116e54ba208007c0de80d69d585fc71167fecf57a9d86277c3caa3aa309", "22b8b0019047e42c7c6b3a50a8ed9b783e1317f2ea8824b2d41e16165db7b464", "2f7460f44c13d696cc4377a0b1cdb975e2daf74bfe26daae9995c3808562dc72", "5126848e9646849d0e1da4cd50f6562fe1fea94c64be013834bae0516546e6e3"},
         "pico-beacon-stub/README.md": {"57a3af6afb60736d1edcacb89948bd55ae56389cd7c192694d4a63577a5270cf"},
         "pico-beacon-stub/run_stub.py": {"0d87120e7d14f443681e33512f6b30cf619adf81a307dadb833f2b89dbf0a65a"},
         "pico-beacon-stub/run_pico.py": { "d617447d27fb4ffc83c9c4b355aa199f4f6020503dddbfd3513709483e9ff729", "5ffd549f3884c8357854160356a000c39c4825ac812fff7ad26ae5c7ae39dd09", "1cb05ed14b5b1772d682605584d3413b2ae1fd2845deb8ef056f2047eccf4a52" },

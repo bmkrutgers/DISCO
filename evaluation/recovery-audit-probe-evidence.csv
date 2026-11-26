@@ -1,0 +1,15 @@
+repeat,message,version,round_seq,replies_at_creation,withdrawn_reference,provisional_reference,used_reference,withdrawal_lead_ms,minimum_two_round_separation_ms
+rep-01,129,1172,2353,16,sink-16,sink-1,sink-16,32.098,9.761
+rep-01,129,1172,2354,16,sink-16,sink-1,sink-16,32.098,9.761
+rep-01,254,1298,2605,16,sink-1,sink-16,sink-1,41.206,24.845
+rep-01,254,1298,2606,16,sink-1,sink-16,sink-1,41.206,24.845
+rep-01,879,1923,3854,16,sink-16,sink-1,sink-1,24.449,9.76
+rep-01,879,1923,3855,16,sink-16,sink-1,sink-1,24.449,9.76
+rep-02,130,1172,2353,16,sink-16,sink-1,sink-16,68.356,9.805
+rep-02,130,1172,2354,16,sink-16,sink-1,sink-16,68.356,9.805
+rep-02,255,1298,2605,16,sink-1,sink-16,sink-1,56.911,24.85
+rep-02,255,1298,2606,16,sink-1,sink-16,sink-1,56.911,24.85
+rep-02,379,1422,2853,16,sink-16,sink-1,sink-1,22.642,9.596
+rep-02,379,1422,2854,16,sink-16,sink-1,sink-1,22.642,9.596
+rep-02,880,1922,3853,16,sink-16,sink-1,sink-1,65.09,9.68
+rep-02,880,1922,3854,16,sink-16,sink-1,sink-1,65.09,9.68

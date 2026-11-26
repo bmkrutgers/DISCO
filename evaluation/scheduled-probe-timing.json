@@ -1,0 +1,33 @@
+{
+  "campaign": "live-20261125-050721-613a9f20",
+  "offers": 1000,
+  "egress_count": 32000,
+  "replies": 32000,
+  "usable_samples": 32000,
+  "all_replies_before_tick": 1000,
+  "all_replies_before_creation": 1000,
+  "target_table_ready_before_tick": 717,
+  "target_table_ready_before_creation": 882,
+  "used_target_table": 879,
+  "round_egress_span_ms": {
+    "samples": 2000,
+    "p50": 16.524305,
+    "p95": 24.609975,
+    "p99": 26.224907,
+    "max": 28.267646
+  },
+  "per_sink_pair_gap_ms": {
+    "samples": 16000,
+    "p50": 10.003831,
+    "p95": 12.020331,
+    "p99": 13.371085,
+    "max": 16.33607
+  },
+  "submission_to_dequeue_ms": {
+    "samples": 32000,
+    "p50": 0.010351,
+    "p95": 0.016279,
+    "p99": 0.025772,
+    "max": 0.230223
+  }
+}

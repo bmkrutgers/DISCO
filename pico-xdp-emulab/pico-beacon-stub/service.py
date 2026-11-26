@@ -120,6 +120,8 @@ def events(cfg, *, withdraw=None, on_continuous_reply=None):
             if stream is None:
                 watch = ReferenceWatch(prior, withdraw) if withdraw is not None and prior else None
                 options = {'on_reply': watch.reply} if watch else {}
+                if 'burst_request_bytes' in cfg:
+                    options['request_bytes'] = cfg['burst_request_bytes']
                 report = capture(paths, token, cfg["rounds"], cfg["hz"], first_seq=first_seq, **options)
                 if watch and watch.trigger:
                     report['withdrawal'] = watch.trigger
@@ -130,6 +132,8 @@ def events(cfg, *, withdraw=None, on_continuous_reply=None):
             decision = time.monotonic_ns()
             prior = forecast(report["samples"], paths, first_seq-1, decision, cfg["session"],
                              version+1, cfg["max_age_ms"]*10**6)
+            if cfg.get('scheduled_probes') and any(r['status'] != 'ok' for r in report['samples']):
+                prior = None
             if prior:
                 version += 1
                 if frozen is None:

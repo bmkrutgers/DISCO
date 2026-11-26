@@ -1,0 +1,91 @@
+repeat,design,step,new_delay_ms,offers_500ms,joint_500ms,recovery_upper_ms
+1,D,1,35,12,11,120.45
+1,D,2,0,12,11,114.411
+1,D,3,35,13,11,111.296
+1,D,4,0,13,11,148.868
+1,D,5,35,13,12,121.393
+1,D,6,0,12,11,114.091
+1,D,7,35,13,12,116.324
+1,D,8,0,12,10,123.325
+1,D,9,35,13,11,167.322
+1,D,10,0,12,10,134.467
+1,D,11,35,12,10,146.393
+1,D,12,0,13,11,91.43
+1,D,13,35,12,11,99.314
+1,D,14,0,13,12,87.483
+1,D,15,35,12,10,134.31
+1,CloudEx-style 12 ms start,1,35,13,0,
+1,CloudEx-style 12 ms start,2,0,12,0,
+1,CloudEx-style 12 ms start,3,35,13,0,
+1,CloudEx-style 12 ms start,4,0,12,0,
+1,CloudEx-style 12 ms start,5,35,13,0,
+1,CloudEx-style 12 ms start,6,0,12,0,
+1,CloudEx-style 12 ms start,7,35,12,0,
+1,CloudEx-style 12 ms start,8,0,12,0,
+1,CloudEx-style 12 ms start,9,35,13,0,
+1,CloudEx-style 12 ms start,10,0,12,0,
+1,CloudEx-style 12 ms start,11,35,12,0,
+1,CloudEx-style 12 ms start,12,0,13,0,
+1,CloudEx-style 12 ms start,13,35,12,0,
+1,CloudEx-style 12 ms start,14,0,13,2,1116.187
+1,CloudEx-style 12 ms start,15,35,12,0,
+2,D,1,35,12,10,138.051
+2,D,2,0,13,12,91.485
+2,D,3,35,13,12,116.438
+2,D,4,0,14,12,104.391
+2,D,5,35,12,10,159.277
+2,D,6,0,12,11,91.258
+2,D,7,35,12,10,143.521
+2,D,8,0,12,11,104.57
+2,D,9,35,12,11,126.484
+2,D,10,0,13,10,139.374
+2,D,11,35,12,11,116.294
+2,D,12,0,12,11,98.439
+2,D,13,35,14,11,163.49
+2,D,14,0,12,11,98.513
+2,D,15,35,12,11,106.587
+2,CloudEx-style 12 ms start,1,35,12,0,
+2,CloudEx-style 12 ms start,2,0,12,0,
+2,CloudEx-style 12 ms start,3,35,13,0,
+2,CloudEx-style 12 ms start,4,0,14,0,
+2,CloudEx-style 12 ms start,5,35,13,0,
+2,CloudEx-style 12 ms start,6,0,12,0,
+2,CloudEx-style 12 ms start,7,35,13,0,
+2,CloudEx-style 12 ms start,8,0,13,0,
+2,CloudEx-style 12 ms start,9,35,12,0,
+2,CloudEx-style 12 ms start,10,0,13,0,
+2,CloudEx-style 12 ms start,11,35,12,0,
+2,CloudEx-style 12 ms start,12,0,12,0,
+2,CloudEx-style 12 ms start,13,35,13,0,
+2,CloudEx-style 12 ms start,14,0,12,0,1135.608
+2,CloudEx-style 12 ms start,15,35,13,0,
+3,D,1,35,13,11,151.472
+3,D,2,0,12,11,114.425
+3,D,3,35,12,11,117.142
+3,D,4,0,13,11,149.619
+3,D,5,35,12,10,151.202
+3,D,6,0,13,12,110.535
+3,D,7,35,13,11,158.504
+3,D,8,0,12,11,114.478
+3,D,9,35,12,11,123.757
+3,D,10,0,13,11,113.412
+3,D,11,35,12,11,106.021
+3,D,12,0,12,11,103.433
+3,D,13,35,13,12,125.57
+3,D,14,0,13,11,152.461
+3,D,15,35,13,12,124.454
+3,CloudEx-style 12 ms start,1,35,12,0,
+3,CloudEx-style 12 ms start,2,0,12,0,
+3,CloudEx-style 12 ms start,3,35,12,0,
+3,CloudEx-style 12 ms start,4,0,12,0,
+3,CloudEx-style 12 ms start,5,35,12,0,
+3,CloudEx-style 12 ms start,6,0,13,0,
+3,CloudEx-style 12 ms start,7,35,13,0,
+3,CloudEx-style 12 ms start,8,0,12,0,
+3,CloudEx-style 12 ms start,9,35,12,0,
+3,CloudEx-style 12 ms start,10,0,13,0,
+3,CloudEx-style 12 ms start,11,35,12,0,
+3,CloudEx-style 12 ms start,12,0,12,0,
+3,CloudEx-style 12 ms start,13,35,13,0,
+3,CloudEx-style 12 ms start,14,0,12,1,875.353
+3,CloudEx-style 12 ms start,15,35,13,0,

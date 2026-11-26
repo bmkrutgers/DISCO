@@ -1,0 +1,4 @@
+repeat,arm,jitter_buffer_ms,offered,delivered_all,bounded,sync1,sync2,sync5,deadline40,joint1,joint2,joint5,achieved_tcp_mbps,median_completion_upper_ms
+1,D,,500,500,500,436,492,492,493,436,491,491,311.631,36.061
+1,gst-default,200,500,500,500,500,500,500,0,0,0,0,201.36,220.49
+1,gst-calibrated,15,500,500,500,321,500,500,500,321,500,500,192.539,35.67

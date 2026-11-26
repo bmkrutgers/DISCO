@@ -1,0 +1,9 @@
+repeat,arm,access,offered,bounded,sync_1ms,sync_5ms,deadline_30ms,deadline_40ms,joint_5ms_30ms,joint_5ms_40ms
+rep-01,disco-burst-20,honest_callback,1000,986,875,968,973,986,968,968
+rep-01,disco-burst-28,honest_callback,1000,984,843,959,968,984,959,959
+rep-02,disco-burst-20,honest_callback,1000,984,944,964,967,984,964,964
+rep-02,disco-burst-28,honest_callback,1000,986,946,959,969,986,959,959
+rep-01,disco-burst-20,sink-1_socket,1000,985,877,967,972,985,967,967
+rep-01,disco-burst-28,sink-1_socket,1000,984,842,959,968,984,959,959
+rep-02,disco-burst-20,sink-1_socket,1000,984,944,964,967,984,964,964
+rep-02,disco-burst-28,sink-1_socket,1000,986,946,959,969,986,959,959

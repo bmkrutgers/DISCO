@@ -1,0 +1,7 @@
+repeat,interval_ms,offered,sync_1ms,sync_1ms_crosses_bound,sync_1ms_confirmed_over,deadline_40ms,joint_5ms_40ms,completion_within_one_interval,joint_within_one_interval,skipped,longest_skip_streak,timing_unbounded,missing,near_offers,near_joint_misses,other_offers,other_joint_misses,change_bracket_offers,change_bracket_joint_misses,sent_with_old_reference,old_reference_joint_misses,median_actual_interval_ms,median_report_interval_ms,tcp_mbps,detected_changes
+rep-01,20,2000,1706,193,73,1972,1920,959,959,27,5,1,0,175,75,1819,1,6,4,48,48,19.999612,201.985324,336.7536847289231,7
+rep-01,40,1000,849,100,37,986,957,986,957,12,2,2,0,84,37,910,2,6,4,25,25,40.000537,195.715972,328.49816676432187,7
+rep-01,80,500,430,41,21,490,479,490,479,8,2,0,0,42,18,455,3,3,0,10,10,79.999133,203.007251,324.31552916749604,7
+rep-02,20,2000,1880,33,57,1970,1922,968,968,30,5,0,0,175,74,1819,0,6,4,44,44,19.999424,205.456754,42.50767586741046,7
+rep-02,40,1000,943,17,24,984,960,984,960,16,3,0,0,84,36,914,3,2,1,20,20,39.999617,206.371753,42.230809444638396,7
+rep-02,80,500,473,11,10,494,484,494,484,6,1,0,0,42,16,457,0,1,0,10,10,80.002443,200.082021,42.46613015992594,7

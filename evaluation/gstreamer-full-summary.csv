@@ -1,0 +1,4 @@
+design,repeats,offered,delivered_all,bounded,sync1,sync2,sync5,deadline40,joint1,joint2,joint5,post_change_offered,post_change_joint5,uncertain_1ms,over_1ms,sync1_pct,sync2_pct,sync5_pct,deadline40_pct,joint1_pct,joint2_pct,joint5_pct,median_completion_upper_ms
+D,3,6000,5999,5999,5535,5861,5903,5934,5534,5860,5901,559,487,303,161,92.25,97.683,98.383,98.9,92.233,97.667,98.35,36.046
+gst-default,3,6000,6000,6000,6000,6000,6000,0,0,0,0,561,0,0,0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,220.517
+gst-calibrated,3,6000,5999,5999,4046,5994,5999,5999,4046,5994,5999,561,561,1942,11,67.433,99.9,99.983,99.983,67.433,99.9,99.983,35.674

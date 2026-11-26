@@ -74,6 +74,9 @@ def reports(cfg, on_reply=None):
             while not initialized.wait(.05):
                 if stopped.is_set():
                     return
+            if cfg.get('scheduled_probes'):
+                from pico_scheduled_probes import pump as scheduled_pump
+                return scheduled_pump(cfg, socks, lambda: clocks, stopped, output, on_reply)
             pending = OrderedDict()
             seq = 0
             limit = rounds * cfg['bursts']

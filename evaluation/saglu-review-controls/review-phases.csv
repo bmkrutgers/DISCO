@@ -1,0 +1,9 @@
+case,method,phase,offered,bounded,p50_gap_ms,deadline40,gap1,joint1,gap2,joint2,gap5,joint5
+half-return-only,DISCO,-1,2,2,0.349711,2,2,2,2,2,2,2
+half-return-only,DISCO,0,227,227,0.326148,227,227,227,227,227,227,227
+half-return-only,DISCO,1,222,222,0.3397675,222,222,222,222,222,222,222
+half-return-only,DISCO,2,449,449,0.364287,449,449,449,449,449,449,449
+half-return-only,SAGLU half,-1,2,2,0.4112625,2,2,2,2,2,2,2
+half-return-only,SAGLU half,0,226,226,0.42000649999999995,226,224,224,226,226,226,226
+half-return-only,SAGLU half,1,222,222,0.6980115,222,157,157,157,157,157,157
+half-return-only,SAGLU half,2,450,450,20.239165999999997,450,141,141,141,141,141,141

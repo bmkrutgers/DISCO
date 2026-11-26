@@ -1,0 +1,5 @@
+repeat,request_payload_bytes,reply_payload_bytes,measured_updates,bounded,skipped,missing,unbounded,max_consecutive_skips,sync_1ms_confirmed,sync_1ms_crosses_bound,sync_1ms_confirmed_over,reported_rounds,dequeued_rounds,missing_rounds,attempted_requests,received_replies,attempts_per_second_per_sink,achieved_tcp_mbps
+rep-01,20,28,1000,986,14,0,0,2,875,66,45,816,816,0,13056,13056,9.858,328.51
+rep-01,28,28,1000,984,16,0,0,3,843,107,34,802,802,0,12832,12832,9.719,328.3
+rep-02,20,28,1000,984,15,0,1,3,944,19,21,794,794,0,12704,12704,9.586,42.25
+rep-02,28,28,1000,986,14,0,0,2,946,13,27,814,814,0,13024,13024,9.833,42.51

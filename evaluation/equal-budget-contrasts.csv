@@ -1,0 +1,5 @@
+treatment,control,compared,matched_switches,median_paired_difference_ms,faster,slower,overlapping_bounds
+D,B,14,14,-6.308500000000002,5,1,8
+D,C,14,14,-9.340499999999999,7,3,4
+C,A,14,14,0.671999999999997,2,0,12
+B,A,14,14,-6.652999999999992,7,1,6

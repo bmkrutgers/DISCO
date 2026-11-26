@@ -1,0 +1,9 @@
+pattern,mean_interval_ms,design,repeats,offered,passes,joint_pct,confirmed_sync1_pct,confirmed_deadline40_pct,switches,recovered,median_recovery_upper_ms,median_new_reference_upper_ms,first_500ms_offers,first_500ms_misses,skipped,after_skip,next_delivered,next_joint,longest_skip,weighted_sends,weighted_joint,avg_probes_per_s_per_sink
+fixed,40,scheduled,2,2000,1960,98.0,89.3,99.3,14,14,141.97,117.45,168,32,14,14,14,10,1,11,7,50.01
+fixed,40,burst,2,2000,1923,96.15,89.4,98.5,14,14,253.23,230.05,168,67,28,28,14,14,2,0,0,10.05
+jitter,20,scheduled,2,4000,3947,98.675,86.7,99.65,14,14,99.3,97.34,351,46,14,14,14,10,1,26,18,99.98
+jitter,20,burst,2,4000,3837,95.925,87.875,98.35,14,14,236.15,212.01,350,152,62,62,14,14,5,0,0,9.77
+jitter,40,scheduled,2,2000,1963,98.15,87.85,99.3,14,14,132.2,113.25,177,32,14,14,14,12,1,9,7,50.01
+jitter,40,burst,2,2000,1921,96.05,90.8,98.45,14,14,275.96,238.41,176,77,30,30,14,14,4,0,0,9.88
+jitter,80,scheduled,2,1000,979,97.9,88.7,99.5,14,14,178.27,119.16,89,19,5,5,5,4,1,2,1,25.01
+jitter,80,burst,2,1000,961,96.1,90.1,98.2,14,14,269.85,196.49,89,37,18,18,14,14,2,0,0,9.75

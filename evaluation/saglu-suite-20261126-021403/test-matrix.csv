@@ -1,0 +1,20 @@
+case,receivers,initial_forward_ms,initial_return_ms,changes,change_interval_s,subsequent_forward_return_ms,normal_jitter_on_A_ms,random_loss_on_A_pct,tcp_offered_mbps,A_link_cap_mbps,methods,paired_repeats,offers_per_arm,job
+forward-inversion,2,"[10, 30]","[30, 10]",2,3,"[[[30, 10], [10, 30]], [[10, 30], [30, 10]]]",0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021403-dd34b60c
+return-only,2,"[10, 30]","[10, 30]",2,3,"[[[10, 30], [30, 10]], [[10, 30], [10, 30]]]",0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021409-f7bd46f6
+equal,2,"[10, 10]","[10, 10]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021405-4a5212b4
+gap-10,2,"[5, 15]","[5, 15]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021411-588e02d6
+gap-20,2,"[5, 25]","[5, 25]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021412-ba692dbc
+gap-30,2,"[5, 35]","[5, 35]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021413-6069a60a
+gap-40,2,"[5, 45]","[5, 45]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021414-c786ec75
+equal-rtt,2,"[10, 30]","[30, 10]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021415-67347f27
+sawtooth,2,"[5, 20]","[35, 20]",9,1,"[[[12, 20], [28, 20]], [[19, 20], [21, 20]], [[26, 20], [14, 20]], [[33, 20], [7, 20]], [[5, 20], [35, 20]], [[12, 20], [28, 20]], [[19, 20], [21, 20]], [[26, 20], [14, 20]], [[33, 20], [7, 20]]]",0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021416-773a5cfc
+cosine,2,"[5, 20]","[35, 20]",9,1,"[[[14, 20], [26, 20]], [[29, 20], [11, 20]], [[29, 20], [11, 20]], [[14, 20], [26, 20]], [[5, 20], [35, 20]], [[14, 20], [26, 20]], [[29, 20], [11, 20]], [[29, 20], [11, 20]], [[14, 20], [26, 20]]]",0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021418-a86c381b
+jitter-1,2,"[10, 30]","[30, 10]",0,,[],1,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021419-18150707
+jitter-5,2,"[10, 30]","[30, 10]",0,,[],5,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021420-a68c766c
+loss-1pct,2,"[10, 30]","[30, 10]",0,,[],0,1,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021408-f029e5ee
+tcp-50,2,"[10, 30]","[30, 10]",0,,[],0,0,50,100,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-032803-417f5f48
+tcp-150,2,"[10, 30]","[30, 10]",0,,[],0,0,150,100,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-032803-41f44a65
+scale-2,2,"[10, 30]","[10, 10]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021422-25b03e15
+scale-4,4,"[10, 17, 23, 30]","[10, 10, 10, 10]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021424-18e802c9
+scale-8,8,"[10, 13, 16, 19, 21, 24, 27, 30]","[10, 10, 10, 10, 10, 10, 10, 10]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021425-a4ac0eb9
+scale-16,16,"[10, 11, 13, 14, 15, 17, 18, 19, 21, 22, 23, 25, 26, 27, 29, 30]","[10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]",0,,[],0,0,0,,DISCO + PICO / SAGLU application-ping emulation,3,300,20261126-021406-9d2c5d6b
